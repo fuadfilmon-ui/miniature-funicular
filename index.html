@@ -1,0 +1,537 @@
+ወዲያው ሙሉ የኳስ ውርርድ (Ball Bet) ጨዋታ ኮድ እዚህ አለ። ልክ እንደ MTN Melbet ያለ አስደሳች ጨዋታ ነው።
+
+```html
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BALL BET - የኳስ ውርርድ ጨዋታ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0f1a 0%, #050a12 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(10, 20, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 200, 50, 0.2);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .balance-box {
+            background: #1a2a36;
+            padding: 12px 20px;
+            border-radius: 40px;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #aaa;
+        }
+        .balance-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffcc44;
+        }
+        .history-box {
+            background: #1a2a36;
+            padding: 8px 16px;
+            border-radius: 40px;
+            text-align: center;
+        }
+        .history-title {
+            font-size: 12px;
+            color: #aaa;
+        }
+        .history-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .history-item {
+            background: #2a3a48;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #ffcc44;
+        }
+        .canvas-area {
+            background: #0f1a1f;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #0c141c;
+            border-radius: 24px;
+            cursor: pointer;
+        }
+        .multiplier-display {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 48px;
+            font-weight: 900;
+            color: #ffcc44;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.5);
+            padding: 8px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+        }
+        .controls {
+            background: #0f1a1f;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .bet-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1a2a36;
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 15px;
+        }
+        .bet-label {
+            font-size: 16px;
+            color: #ffcc44;
+            font-weight: bold;
+        }
+        .bet-input {
+            background: transparent;
+            border: none;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            width: 120px;
+            text-align: center;
+        }
+        .bet-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .bet-btn {
+            background: #2a3a48;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        .auto-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .auto-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+        .auto-input {
+            background: #1a2a36;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            color: white;
+            width: 100px;
+            text-align: center;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .btn-start {
+            background: linear-gradient(95deg, #44cc88, #22aa66);
+            color: white;
+        }
+        .btn-cashout {
+            background: linear-gradient(95deg, #ffaa44, #ff8844);
+            color: #1a1a2a;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+        .message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #ffaa66;
+        }
+        @media (max-width: 500px) {
+            .multiplier-display { font-size: 32px; top: 15px; right: 20px; }
+            .balance-value { font-size: 22px; }
+            .btn { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="balance-box">
+            <div class="balance-label">💰 BALANCE</div>
+            <div class="balance-value" id="balanceDisplay">1000.00</div>
+        </div>
+        <div class="history-box">
+            <div class="history-title">📊 LAST CRASHES</div>
+            <div class="history-list" id="historyList">
+                <span style="color:#666;">-</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="canvas-area">
+        <canvas id="gameCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+        <div class="multiplier-display" id="multiplierDisplay">1.00x</div>
+    </div>
+
+    <div class="controls">
+        <div class="bet-row">
+            <span class="bet-label">BET AMOUNT</span>
+            <div class="bet-buttons">
+                <button class="bet-btn" id="betMinus">-</button>
+                <span class="bet-input" id="betAmount">10.00</span>
+                <button class="bet-btn" id="betPlus">+</button>
+            </div>
+        </div>
+        <div class="auto-row">
+            <span class="auto-label">🎯 AUTO CASH OUT AT</span>
+            <input type="number" id="autoCashout" class="auto-input" value="2.00" step="0.5" min="1.01">
+            <span class="auto-label">x</span>
+        </div>
+        <div class="action-buttons">
+            <button class="btn btn-start" id="startBtn">🎲 START</button>
+            <button class="btn btn-cashout" id="cashoutBtn" disabled>CASH OUT</button>
+        </div>
+        <div class="message" id="gameMessage">Place your bet and click START</div>
+    </div>
+</div>
+
+<script>
+    // ---------- GAME CONFIG ----------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let animationId = null;
+    let gameActive = false;
+    let currentMultiplier = 1.00;
+    let crashPoint = 1.00;
+    let betAmount = 10;
+    let balance = 1000;
+    let autoCashoutValue = 2.00;
+    let crashHistory = [];
+
+    // DOM elements
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const betAmountSpan = document.getElementById('betAmount');
+    const multiplierDisplay = document.getElementById('multiplierDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const cashoutBtn = document.getElementById('cashoutBtn');
+    const betMinus = document.getElementById('betMinus');
+    const betPlus = document.getElementById('betPlus');
+    const autoCashoutInput = document.getElementById('autoCashout');
+    const historyList = document.getElementById('historyList');
+    const gameMessage = document.getElementById('gameMessage');
+
+    // Load saved balance from localStorage
+    function loadBalance() {
+        let saved = localStorage.getItem('ballbet_balance');
+        if (saved !== null) balance = parseFloat(saved);
+        updateBalanceDisplay();
+    }
+    function saveBalance() {
+        localStorage.setItem('ballbet_balance', balance.toFixed(2));
+    }
+    function updateBalanceDisplay() {
+        balanceDisplay.innerText = balance.toFixed(2);
+    }
+
+    // Update bet display
+    function updateBetDisplay() {
+        betAmountSpan.innerText = betAmount.toFixed(2);
+    }
+
+    // History display
+    function updateHistory() {
+        if (crashHistory.length === 0) {
+            historyList.innerHTML = '<span style="color:#666;">-</span>';
+            return;
+        }
+        historyList.innerHTML = crashHistory.map(v => `<div class="history-item">${v.toFixed(2)}x</div>`).join('');
+    }
+
+    // Add crash to history (keep last 10)
+    function addCrashToHistory(crash) {
+        crashHistory.unshift(crash);
+        if (crashHistory.length > 10) crashHistory.pop();
+        updateHistory();
+    }
+
+    // Random crash point with realistic distribution
+    function generateCrashPoint() {
+        let r = Math.random();
+        if (r < 0.7) {
+            // 70% chance between 1.00 and 2.00
+            return 1.00 + Math.random() * 1.00;
+        } else if (r < 0.9) {
+            // 20% chance between 2.00 and 5.00
+            return 2.00 + Math.random() * 3.00;
+        } else if (r < 0.98) {
+            // 8% chance between 5.00 and 20.00
+            return 5.00 + Math.random() * 15.00;
+        } else {
+            // 2% chance between 20.00 and 100.00
+            return 20.00 + Math.random() * 80.00;
+        }
+    }
+
+    // Draw ball and ground
+    function drawScene(multiplier) {
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#1a3a4a');
+        grad.addColorStop(1, '#0a1a2a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        
+        // Ground
+        ctx.fillStyle = '#3a4a3a';
+        ctx.fillRect(0, h-60, w, 60);
+        ctx.fillStyle = '#5a6a4a';
+        for (let i=0; i<20; i++) {
+            ctx.fillRect(i*50, h-55, 30, 10);
+        }
+        
+        // Runway line
+        ctx.strokeStyle = '#ffcc44';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, h-40);
+        ctx.lineTo(w, h-40);
+        ctx.stroke();
+        
+        // Calculate ball position based on multiplier progress
+        let progress = (multiplier - 1) / (crashPoint - 1);
+        progress = Math.min(1, Math.max(0, progress));
+        let x = 50 + progress * (w - 100);
+        let y = h - 80 - (progress * 50);
+        
+        // Draw ball
+        ctx.fillStyle = '#ffaa66';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ffaa66';
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI*2);
+        ctx.fill();
+        
+        // Ball highlight
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x-5, y-5, 5, 0, Math.PI*2);
+        ctx.fill();
+        
+        // Trail
+        ctx.fillStyle = '#ffaa66';
+        ctx.shadowBlur = 5;
+        for(let i=1;i<=3;i++) {
+            ctx.beginPath();
+            ctx.arc(x-15*i, y-2*i, 6, 0, Math.PI*2);
+            ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        
+        // Draw multiplier text on canvas
+        ctx.font = 'bold 24px monospace';
+        ctx.fillStyle = '#ffdd99';
+        ctx.fillText(`${multiplier.toFixed(2)}x`, w-100, 50);
+    }
+
+    // Animation loop
+    function updateGame() {
+        if (!gameActive) return;
+        
+        // Increase multiplier (faster animation)
+        currentMultiplier += 0.008;
+        multiplierDisplay.innerText = currentMultiplier.toFixed(2) + 'x';
+        drawScene(currentMultiplier);
+        
+        // Check auto cashout
+        if (autoCashoutValue > 0 && currentMultiplier >= autoCashoutValue) {
+            cashOut();
+            return;
+        }
+        
+        // Check crash
+        if (currentMultiplier >= crashPoint) {
+            crash();
+            return;
+        }
+        
+        animationId = requestAnimationFrame(updateGame);
+    }
+
+    function startRound() {
+        if (gameActive) return;
+        if (balance < betAmount) {
+            gameMessage.innerText = '❌ Insufficient balance!';
+            return;
+        }
+        if (betAmount < 1) {
+            gameMessage.innerText = '❌ Minimum bet is 1';
+            return;
+        }
+        
+        // Deduct bet
+        balance -= betAmount;
+        saveBalance();
+        updateBalanceDisplay();
+        
+        gameActive = true;
+        currentMultiplier = 1.00;
+        multiplierDisplay.innerText = '1.00x';
+        crashPoint = generateCrashPoint();
+        gameMessage.innerText = `🎲 Ball rolling! Crash point: ${crashPoint.toFixed(2)}x`;
+        startBtn.disabled = true;
+        cashoutBtn.disabled = false;
+        
+        drawScene(1.00);
+        if (animationId) cancelAnimationFrame(animationId);
+        animationId = requestAnimationFrame(updateGame);
+    }
+
+    function cashOut() {
+        if (!gameActive) return;
+        gameActive = false;
+        if (animationId) cancelAnimationFrame(animationId);
+        
+        let winAmount = betAmount * currentMultiplier;
+        balance += winAmount;
+        saveBalance();
+        updateBalanceDisplay();
+        
+        gameMessage.innerText = `💰 CASHED OUT! You won ${winAmount.toFixed(2)} at ${currentMultiplier.toFixed(2)}x!`;
+        addCrashToHistory(currentMultiplier);
+        
+        startBtn.disabled = false;
+        cashoutBtn.disabled = true;
+        
+        drawScene(currentMultiplier);
+    }
+
+    function crash() {
+        if (!gameActive) return;
+        gameActive = false;
+        if (animationId) cancelAnimationFrame(animationId);
+        
+        gameMessage.innerText = `💥 CRASH! Ball crashed at ${crashPoint.toFixed(2)}x. You lost ${betAmount.toFixed(2)}.`;
+        addCrashToHistory(crashPoint);
+        
+        startBtn.disabled = false;
+        cashoutBtn.disabled = true;
+        
+        drawScene(crashPoint);
+    }
+
+    // Bet controls
+    function changeBet(delta) {
+        let newBet = betAmount + delta;
+        if (newBet >= 1 && newBet <= 5000) {
+            betAmount = newBet;
+            updateBetDisplay();
+        }
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startRound);
+    cashoutBtn.addEventListener('click', cashOut);
+    betMinus.addEventListener('click', () => changeBet(-5));
+    betPlus.addEventListener('click', () => changeBet(5));
+    autoCashoutInput.addEventListener('change', () => {
+        let val = parseFloat(autoCashoutInput.value);
+        if (isNaN(val)) val = 2.00;
+        if (val < 1.01) val = 1.01;
+        autoCashoutValue = val;
+        autoCashoutInput.value = val.toFixed(2);
+    });
+
+    // Initialize
+    loadBalance();
+    updateBetDisplay();
+    autoCashoutValue = parseFloat(autoCashoutInput.value);
+    drawScene(1.00);
+    multiplierDisplay.innerText = '1.00x';
+    
+    // Add some demo history
+    crashHistory = [1.45, 2.32, 1.12, 5.67, 1.89];
+    updateHistory();
+    
+    // Resize canvas to maintain aspect ratio on window resize
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const width = container.clientWidth - 40;
+        canvas.style.width = `${width}px`;
+        canvas.width = width;
+        canvas.height = width * 0.5;
+        drawScene(gameActive ? currentMultiplier : 1.00);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+</script>
+</body>
+</html>
+```
